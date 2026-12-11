@@ -1,0 +1,13 @@
+{
+  "name": "jpce-flowbuilder",
+  "displayName": "JPCE Flowbuilder",
+  "version": "1.0.0",
+  "description": "Turns a plain-English description of an automation into a ready-to-import n8n 3 workflow file, and repairs old or broken n8n workflow files. No connection to a running n8n needed.",
+  "author": {
+    "name": "JPCE"
+  },
+  "homepage": "https://github.com/jpce-1/jpce-flowbuilder",
+  "repository": "https://github.com/jpce-1/jpce-flowbuilder",
+  "license": "MIT",
+  "keywords": ["n8n", "workflow", "automation", "no-code", "json"]
+}

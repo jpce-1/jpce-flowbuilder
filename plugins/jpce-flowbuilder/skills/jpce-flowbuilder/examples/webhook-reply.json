@@ -1,0 +1,79 @@
+{
+  "name": "Double a number",
+  "nodes": [
+    {
+      "id": "f4f7debf-6a7d-419a-95de-999bf8d63ec7",
+      "name": "Receive number",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.2,
+      "position": [
+        0,
+        0
+      ],
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "double",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "webhookId": "d9bec259-113f-413a-bd41-9893c00c7294"
+    },
+    {
+      "id": "02bb76e6-83d8-40b7-a55d-e7c72e0b0993",
+      "name": "Double it",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        220,
+        0
+      ],
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "const n = Number($json.body?.number ?? $json.query?.number);\nif (Number.isNaN(n)) {\n  return { json: { error: 'Send a number, e.g. {\"number\": 4}' } };\n}\nreturn { json: { input: n, result: n * 2 } };"
+      }
+    },
+    {
+      "id": "80af3f05-a576-4a76-93c9-60ed1a46ae50",
+      "name": "Send the answer",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        440,
+        0
+      ],
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ $json }}",
+        "options": {}
+      }
+    }
+  ],
+  "connections": {
+    "Receive number": {
+      "main": [
+        [
+          {
+            "node": "Double it",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Double it": {
+      "main": [
+        [
+          {
+            "node": "Send the answer",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "pinData": {}
+}

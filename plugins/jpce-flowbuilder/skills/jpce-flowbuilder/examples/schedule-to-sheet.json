@@ -1,0 +1,166 @@
+{
+  "name": "Daily Lagos weather log",
+  "nodes": [
+    {
+      "id": "b3830050-790a-406a-a03a-0ac7097ab115",
+      "name": "Every day at 7am",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.4,
+      "position": [
+        0,
+        0
+      ],
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "days",
+              "triggerAtHour": 7
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "b7fcdf47-7708-4aa4-8876-91f8d9d189dc",
+      "name": "Get Lagos weather",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        220,
+        0
+      ],
+      "parameters": {
+        "url": "https://api.open-meteo.com/v1/forecast",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "latitude",
+              "value": "6.5244"
+            },
+            {
+              "name": "longitude",
+              "value": "3.3792"
+            },
+            {
+              "name": "current",
+              "value": "temperature_2m,wind_speed_10m"
+            },
+            {
+              "name": "timezone",
+              "value": "Africa/Lagos"
+            }
+          ]
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "6b5b38cd-1a4e-45bd-9b2a-ee5e05f4a557",
+      "name": "Keep date and readings",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        440,
+        0
+      ],
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "47ec13f1-e8a2-46ed-8f9e-45d58a62de3b",
+              "name": "Date",
+              "value": "={{ $now.toFormat('yyyy-MM-dd') }}",
+              "type": "string"
+            },
+            {
+              "id": "a13384bb-c1fa-4026-ac5c-e18281f468e2",
+              "name": "Temperature (C)",
+              "value": "={{ $json.current.temperature_2m }}",
+              "type": "number"
+            },
+            {
+              "id": "f5383490-c445-43a3-a112-56d47ee161e4",
+              "name": "Wind (km/h)",
+              "value": "={{ $json.current.wind_speed_10m }}",
+              "type": "number"
+            }
+          ]
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "39db7283-efff-4045-a4c0-2b42dbc905cc",
+      "name": "Save to weather sheet",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        660,
+        0
+      ],
+      "parameters": {
+        "resource": "sheet",
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "mode": "list",
+          "value": ""
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "list",
+          "value": ""
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": {},
+          "matchingColumns": [],
+          "schema": []
+        },
+        "options": {}
+      }
+    }
+  ],
+  "connections": {
+    "Every day at 7am": {
+      "main": [
+        [
+          {
+            "node": "Get Lagos weather",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Lagos weather": {
+      "main": [
+        [
+          {
+            "node": "Keep date and readings",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Keep date and readings": {
+      "main": [
+        [
+          {
+            "node": "Save to weather sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "Africa/Lagos"
+  },
+  "pinData": {}
+}

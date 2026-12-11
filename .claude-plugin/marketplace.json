@@ -1,0 +1,14 @@
+{
+  "name": "jpce-plugins",
+  "description": "Plugins by JPCE",
+  "owner": {
+    "name": "JPCE"
+  },
+  "plugins": [
+    {
+      "name": "jpce-flowbuilder",
+      "source": "./plugins/jpce-flowbuilder",
+      "description": "Plain-English request in, ready-to-import n8n 3 workflow file out. Also fixes old or broken n8n workflow files."
+    }
+  ]
+}
