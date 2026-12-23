@@ -69,7 +69,7 @@ Starts the workflow when something calls its URL. Needs a fresh UUID in the node
 |---|---|
 | `httpMethod` | `"GET"` (default), `"POST"`, `"PUT"`, `"PATCH"`, `"DELETE"`, `"HEAD"` |
 | `path` | URL path, e.g. `"new-signup"`. Lowercase, hyphens, no leading slash. |
-| `authentication` | `"none"` (default). Only set `basicAuth`, `headerAuth` or `jwtAuth` if asked; that needs a credential in n8n. |
+| `authentication` | `"none"` (default), `"headerAuth"`, `"basicAuth"`, `"jwtAuth"`. Use `"headerAuth"` when the workflow sends email, writes data or calls an API with anything other than GET (see SKILL.md, safety rules). Each needs a credential picked in n8n. |
 | `responseMode` | `"onReceived"` (reply at once, default), `"lastNode"` (reply with the last node's data), `"responseNode"` (reply with a Respond to Webhook node) |
 | `options` | `{}` usually |
 
@@ -81,6 +81,14 @@ Starts the workflow when something calls its URL. Needs a fresh UUID in the node
   "webhookId": "PUT-A-FRESH-UUID-HERE"
 }
 ```
+
+Locked with a header (the caller must send the header and value set in the Header Auth credential):
+
+```json
+"parameters": { "httpMethod": "POST", "path": "new-signup", "authentication": "headerAuth", "options": {} }
+```
+
+Hand-over line: "In *Receive signup*, create a Header Auth credential, e.g. Name = `X-Webhook-Key`, Value = a long random string, and send that header from whatever calls this URL."
 
 Incoming data: `$json.body` (POST body), `$json.query` (URL `?a=1`), `$json.headers`, `$json.params`.
 

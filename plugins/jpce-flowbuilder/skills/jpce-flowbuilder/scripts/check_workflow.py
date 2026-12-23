@@ -282,6 +282,29 @@ def check(data):
         for p in (node.get("parameters") or {}).get("queryParameters", {}).get("parameters", []) or []:
             if isinstance(p, dict) and SECRET_FIELD.search(str(p.get("name", ""))) and p.get("value"):
                 E(f"node '{node.get('name')}': query value '{p.get('name')}' carries a key. Use authentication 'genericCredentialType' instead.")
+
+    # Safety (warnings only)
+    changers = []
+    for name, node in by_name.items():
+        t, p = node.get("type"), node.get("parameters") or {}
+        if t == "n8n-nodes-base.gmail" and p.get("resource", "message") == "message" and p.get("operation", "send") in ("send", "reply"):
+            changers.append(name)
+        elif t == "n8n-nodes-base.googleSheets" and p.get("operation", "read") in ("append", "appendOrUpdate", "update", "delete", "clear"):
+            changers.append(name)
+        elif t == "n8n-nodes-base.httpRequest" and str(p.get("method", "GET")).upper() != "GET":
+            changers.append(name)
+    for name, node in by_name.items():
+        p = node.get("parameters") or {}
+        if node.get("type") == "n8n-nodes-base.webhook" and p.get("authentication", "none") == "none" and changers:
+            W(f"'{name}' has no authentication, and this workflow changes things ({', '.join(changers)}). Anyone with the URL can run it. Use \"headerAuth\" unless that's intended, and say so in the hand-over.")
+    outside = [n for n, node in by_name.items() if node.get("type") in ("n8n-nodes-base.webhook", "n8n-nodes-base.gmailTrigger")
+               or (node.get("type") == "@n8n/n8n-nodes-langchain.chatTrigger" and (node.get("parameters") or {}).get("public"))]
+    senders = [n for n in changers if by_name[n].get("type") != "n8n-nodes-base.googleSheets"]
+    if outside:
+        for name, node in by_name.items():
+            if node.get("type") == AGENT and (agent_inputs.get(name, {}).get("ai_tool") or senders):
+                what = ", ".join((["its tools"] if agent_inputs.get(name, {}).get("ai_tool") else []) + senders)
+                W(f"'{name}' reads outside text ({', '.join(outside)}) and the workflow can act on it ({what}). Mark the outside text as content in the prompt and warn the person in the hand-over.")
     return errors, warnings
 
 

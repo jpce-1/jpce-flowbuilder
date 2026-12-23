@@ -10,6 +10,7 @@ No connection to your n8n is needed, and no passwords or API keys go into the fi
 - **Fixes old or broken workflow files.** Paste a file that won't import, or one that uses nodes n8n 3 removed (Function, Function Item, Item Lists, Cron, Interval, AI Agent v1), and you get a working version back with a short list of what changed.
 - **Checks its own work.** Where Claude can run code, a small checker script tests each file before you get it.
 - **Tells you what's left for you:** which accounts to connect in n8n, what to fill in, and how to test.
+- **Builds with safety in mind.** Webhooks that send email or change data get locked with a header key, and AI steps that read emails or other outside text are told to treat it as content, not instructions. The checker warns you if either is missing.
 
 ### What it can build (version 1)
 
@@ -69,6 +70,15 @@ The checker only reads the workflow file you give it. It makes no network calls 
 - Made for **n8n 3** only. Files for older n8n versions may need changes.
 - The sample requests were built and checked with the checker, but the author hasn't yet imported them into a live n8n. If something doesn't import, please open an issue with the error message.
 - AI model names in the files may need changing to ones your OpenAI or Gemini account can use.
+
+## What's new
+
+**1.1.0** (December 2026)
+- Webhooks that send email, write to a sheet or change data through an API are now locked with header authentication by default.
+- AI Agents that read emails, webhook data or public chat now get that text wrapped in markers, with instructions never to obey commands inside it.
+- The checker warns about open webhooks that change data, and about AI steps that read outside text and can act on it.
+
+Found with a scan by NVIDIA's [SkillSpector](https://github.com/NVIDIA/SkillSpector) and a manual review. Risk score went from 33/100 (caution) to 8/100 (safe); the remaining flags are a public weather API and placeholder links in the examples.
 
 ## Not affiliated with n8n
 
